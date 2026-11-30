@@ -1,11 +1,21 @@
+import os
 import urllib.request
 import json
 import time
 
-# === ВАШИ РАБОЧИЕ КЛЮЧИ ===
-TP_TOKEN = "01bb913ed05cf56b2b05bf41ae48b570a"
-TG_TOKEN = "9115891182:AAEV-hJSchfA2HvAtRvPkhfPBKDZRpCMcT8"
-TG_CHAT_ID = "899360067"
+# === БЕРЕМ КЛЮЧИ ИЗ ПЕРЕМЕННЫХ ОКРУЖЕНИЯ RENDER ===
+# На Render в разделе Environment Variables должны быть созданы:
+# TP_TOKEN (от Travelpayouts), TG_TOKEN (от Telegram), TG_CHAT_ID (число)
+TP_TOKEN = os.environ.get("TP_TOKEN")
+TG_TOKEN = os.environ.get("TG_TOKEN")
+TG_CHAT_ID = os.environ.get("TG_CHAT_ID")
+
+# Проверка: если переменные не заданы (например, запускаем локально без настроек), бот выдаст ошибку
+if not TP_TOKEN or not TG_TOKEN or not TG_CHAT_ID:
+    print("❌ ОШИБКА: Не заданы переменные окружения (TP_TOKEN, TG_TOKEN, TG_CHAT_ID).")
+    print("Проверьте настройки Environment Variables на Render.")
+    time.sleep(10)
+    exit()
 
 # Направления: (Откуда, Куда, Максимальная цена за 1 чел. в одну сторону)
 ROUTES = [
