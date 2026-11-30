@@ -4,27 +4,23 @@ import json
 import time
 
 # === БЕРЕМ КЛЮЧИ ИЗ ПЕРЕМЕННЫХ ОКРУЖЕНИЯ RENDER ===
-# На Render в разделе Environment Variables должны быть созданы:
-# TP_TOKEN (от Travelpayouts), TG_TOKEN (от Telegram), TG_CHAT_ID (число)
 TP_TOKEN = os.environ.get("TP_TOKEN")
 TG_TOKEN = os.environ.get("TG_TOKEN")
 TG_CHAT_ID = os.environ.get("TG_CHAT_ID")
 
-# Проверка: если переменные не заданы (например, запускаем локально без настроек), бот выдаст ошибку
+# Проверка, что ключи на месте
 if not TP_TOKEN or not TG_TOKEN or not TG_CHAT_ID:
     print("❌ ОШИБКА: Не заданы переменные окружения (TP_TOKEN, TG_TOKEN, TG_CHAT_ID).")
-    print("Проверьте настройки Environment Variables на Render.")
     time.sleep(10)
     exit()
 
 # Направления: (Откуда, Куда, Максимальная цена за 1 чел. в одну сторону)
+# Лимит поднят до 20 000 рублей
 ROUTES = [
-    ("MOW", "IST", 17000),  # Москва -> Стамбул
-    ("LED", "IST", 17000),  # Питер -> Стамбул
-    ("MOW", "MCT", 17000),  # Москва -> Маскат
-    ("LED", "MCT", 17000),  # Питер -> Маскат
-    ("MOW", "CAS", 30000),  # Москва -> Касабланка
-    ("LED", "CAS", 30000),  # Питер -> Касабланка
+    ("MOW", "IST", 20000),  # Москва -> Стамбул
+    ("LED", "IST", 20000),  # Питер -> Стамбул
+    ("MOW", "MCT", 20000),  # Москва -> Маскат
+    ("LED", "MCT", 20000),  # Питер -> Маскат
 ]
 
 # Ищем вылеты на 2 января 2027 (захватываем 3 января на случай сдвига)
@@ -62,7 +58,7 @@ def check_prices():
                             price = entry.get("price")
                             depart = entry.get("departure_at", "")[:10]
                             
-                            # Проверяем дату (2 января) и цену
+                            # Проверяем дату (2 января) и цену (до 20 000)
                             if price and price <= max_price and TARGET_START <= depart <= TARGET_END:
                                 # Ссылка на Aviasales: Туда 2 января, Обратно 6 января, 2 пассажира
                                 buy_link = f"https://www.aviasales.ru/?params={origin}0201{dest}06012"
